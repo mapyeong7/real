@@ -1,0 +1,286 @@
+regions:
+  서울:
+    종로구: {sido_code: "11", sgg_code: "110"}
+    중구: {sido_code: "11", sgg_code: "140"}
+    용산구: {sido_code: "11", sgg_code: "170"}
+    성동구: {sido_code: "11", sgg_code: "200"}
+    광진구: {sido_code: "11", sgg_code: "215"}
+    동대문구: {sido_code: "11", sgg_code: "230"}
+    중랑구: {sido_code: "11", sgg_code: "260"}
+    성북구: {sido_code: "11", sgg_code: "290"}
+    강북구: {sido_code: "11", sgg_code: "305"}
+    도봉구: {sido_code: "11", sgg_code: "320"}
+    노원구: {sido_code: "11", sgg_code: "350"}
+    은평구: {sido_code: "11", sgg_code: "380"}
+    서대문구: {sido_code: "11", sgg_code: "410"}
+    마포구: {sido_code: "11", sgg_code: "440"}
+    양천구: {sido_code: "11", sgg_code: "470"}
+    강서구: {sido_code: "11", sgg_code: "500"}
+    구로구: {sido_code: "11", sgg_code: "530"}
+    금천구: {sido_code: "11", sgg_code: "545"}
+    영등포구: {sido_code: "11", sgg_code: "560"}
+    동작구: {sido_code: "11", sgg_code: "590"}
+    관악구: {sido_code: "11", sgg_code: "620"}
+    서초구: {sido_code: "11", sgg_code: "650"}
+    강남구: {sido_code: "11", sgg_code: "680"}
+    송파구: {sido_code: "11", sgg_code: "710"}
+    강동구: {sido_code: "11", sgg_code: "740"}
+
+  부산:
+    중구: {sido_code: "26", sgg_code: "110"}
+    서구: {sido_code: "26", sgg_code: "140"}
+    동구: {sido_code: "26", sgg_code: "170"}
+    영도구: {sido_code: "26", sgg_code: "200"}
+    부산진구: {sido_code: "26", sgg_code: "230"}
+    동래구: {sido_code: "26", sgg_code: "260"}
+    남구: {sido_code: "26", sgg_code: "290"}
+    북구: {sido_code: "26", sgg_code: "320"}
+    해운대구: {sido_code: "26", sgg_code: "350"}
+    사하구: {sido_code: "26", sgg_code: "380"}
+    금정구: {sido_code: "26", sgg_code: "410"}
+    강서구: {sido_code: "26", sgg_code: "440"}
+    연제구: {sido_code: "26", sgg_code: "470"}
+    수영구: {sido_code: "26", sgg_code: "500"}
+    사상구: {sido_code: "26", sgg_code: "530"}
+    기장군: {sido_code: "26", sgg_code: "710"}
+
+  대구:
+    중구: {sido_code: "27", sgg_code: "110"}
+    동구: {sido_code: "27", sgg_code: "140"}
+    서구: {sido_code: "27", sgg_code: "170"}
+    남구: {sido_code: "27", sgg_code: "200"}
+    북구: {sido_code: "27", sgg_code: "230"}
+    수성구: {sido_code: "27", sgg_code: "260"}
+    달서구: {sido_code: "27", sgg_code: "290"}
+    달성군: {sido_code: "27", sgg_code: "710"}
+    군위군: {sido_code: "27", sgg_code: "720"}
+
+  인천:
+    중구: {sido_code: "28", sgg_code: "110"}
+    동구: {sido_code: "28", sgg_code: "140"}
+    미추홀구: {sido_code: "28", sgg_code: "177"}
+    연수구: {sido_code: "28", sgg_code: "185"}
+    남동구: {sido_code: "28", sgg_code: "200"}
+    부평구: {sido_code: "28", sgg_code: "237"}
+    계양구: {sido_code: "28", sgg_code: "245"}
+    서구: {sido_code: "28", sgg_code: "260"}
+    강화군: {sido_code: "28", sgg_code: "710"}
+    옹진군: {sido_code: "28", sgg_code: "720"}
+
+  광주:
+    동구: {sido_code: "29", sgg_code: "110"}
+    서구: {sido_code: "29", sgg_code: "140"}
+    남구: {sido_code: "29", sgg_code: "155"}
+    북구: {sido_code: "29", sgg_code: "170"}
+    광산구: {sido_code: "29", sgg_code: "200"}
+
+  대전:
+    동구: {sido_code: "30", sgg_code: "110"}
+    중구: {sido_code: "30", sgg_code: "140"}
+    서구: {sido_code: "30", sgg_code: "170"}
+    유성구: {sido_code: "30", sgg_code: "200"}
+    대덕구: {sido_code: "30", sgg_code: "230"}
+
+  울산:
+    중구: {sido_code: "31", sgg_code: "110"}
+    남구: {sido_code: "31", sgg_code: "140"}
+    동구: {sido_code: "31", sgg_code: "170"}
+    북구: {sido_code: "31", sgg_code: "200"}
+    울주군: {sido_code: "31", sgg_code: "710"}
+
+  세종:
+    세종시: {sido_code: "36", sgg_code: "110"}
+
+  경기:
+    수원시 장안구: {sido_code: "41", sgg_code: "111"}
+    수원시 권선구: {sido_code: "41", sgg_code: "113"}
+    수원시 팔달구: {sido_code: "41", sgg_code: "115"}
+    수원시 영통구: {sido_code: "41", sgg_code: "117"}
+    성남시 수정구: {sido_code: "41", sgg_code: "131"}
+    성남시 중원구: {sido_code: "41", sgg_code: "133"}
+    성남시 분당구: {sido_code: "41", sgg_code: "135"}
+    의정부시: {sido_code: "41", sgg_code: "150"}
+    안양시 만안구: {sido_code: "41", sgg_code: "171"}
+    안양시 동안구: {sido_code: "41", sgg_code: "173"}
+    부천시 원미구: {sido_code: "41", sgg_code: "192"}
+    부천시 소사구: {sido_code: "41", sgg_code: "194"}
+    부천시 오정구: {sido_code: "41", sgg_code: "196"}
+    광명시: {sido_code: "41", sgg_code: "210"}
+    평택시: {sido_code: "41", sgg_code: "220"}
+    동두천시: {sido_code: "41", sgg_code: "250"}
+    안산시 상록구: {sido_code: "41", sgg_code: "271"}
+    안산시 단원구: {sido_code: "41", sgg_code: "273"}
+    고양시 덕양구: {sido_code: "41", sgg_code: "281"}
+    고양시 일산동구: {sido_code: "41", sgg_code: "285"}
+    고양시 일산서구: {sido_code: "41", sgg_code: "287"}
+    과천시: {sido_code: "41", sgg_code: "290"}
+    구리시: {sido_code: "41", sgg_code: "310"}
+    남양주시: {sido_code: "41", sgg_code: "360"}
+    오산시: {sido_code: "41", sgg_code: "370"}
+    시흥시: {sido_code: "41", sgg_code: "390"}
+    군포시: {sido_code: "41", sgg_code: "410"}
+    의왕시: {sido_code: "41", sgg_code: "430"}
+    하남시: {sido_code: "41", sgg_code: "450"}
+    용인시 처인구: {sido_code: "41", sgg_code: "461"}
+    용인시 기흥구: {sido_code: "41", sgg_code: "463"}
+    용인시 수지구: {sido_code: "41", sgg_code: "465"}
+    파주시: {sido_code: "41", sgg_code: "480"}
+    이천시: {sido_code: "41", sgg_code: "500"}
+    안성시: {sido_code: "41", sgg_code: "550"}
+    김포시: {sido_code: "41", sgg_code: "570"}
+    화성시: {sido_code: "41", sgg_code: "590"}
+    광주시: {sido_code: "41", sgg_code: "610"}
+    양주시: {sido_code: "41", sgg_code: "630"}
+    포천시: {sido_code: "41", sgg_code: "650"}
+    여주시: {sido_code: "41", sgg_code: "670"}
+    연천군: {sido_code: "41", sgg_code: "800"}
+    가평군: {sido_code: "41", sgg_code: "820"}
+    양평군: {sido_code: "41", sgg_code: "830"}
+
+  충북:
+    청주시 상당구: {sido_code: "43", sgg_code: "111"}
+    청주시 서원구: {sido_code: "43", sgg_code: "112"}
+    청주시 흥덕구: {sido_code: "43", sgg_code: "113"}
+    청주시 청원구: {sido_code: "43", sgg_code: "114"}
+    충주시: {sido_code: "43", sgg_code: "130"}
+    제천시: {sido_code: "43", sgg_code: "150"}
+    보은군: {sido_code: "43", sgg_code: "720"}
+    옥천군: {sido_code: "43", sgg_code: "730"}
+    영동군: {sido_code: "43", sgg_code: "740"}
+    증평군: {sido_code: "43", sgg_code: "745"}
+    진천군: {sido_code: "43", sgg_code: "750"}
+    괴산군: {sido_code: "43", sgg_code: "760"}
+    음성군: {sido_code: "43", sgg_code: "770"}
+    단양군: {sido_code: "43", sgg_code: "800"}
+
+  충남:
+    천안시 동남구: {sido_code: "44", sgg_code: "131"}
+    천안시 서북구: {sido_code: "44", sgg_code: "133"}
+    공주시: {sido_code: "44", sgg_code: "150"}
+    보령시: {sido_code: "44", sgg_code: "180"}
+    아산시: {sido_code: "44", sgg_code: "200"}
+    서산시: {sido_code: "44", sgg_code: "210"}
+    논산시: {sido_code: "44", sgg_code: "230"}
+    계룡시: {sido_code: "44", sgg_code: "250"}
+    당진시: {sido_code: "44", sgg_code: "270"}
+    금산군: {sido_code: "44", sgg_code: "710"}
+    부여군: {sido_code: "44", sgg_code: "760"}
+    서천군: {sido_code: "44", sgg_code: "770"}
+    청양군: {sido_code: "44", sgg_code: "790"}
+    홍성군: {sido_code: "44", sgg_code: "800"}
+    예산군: {sido_code: "44", sgg_code: "810"}
+    태안군: {sido_code: "44", sgg_code: "825"}
+
+  전남:
+    목포시: {sido_code: "46", sgg_code: "110"}
+    여수시: {sido_code: "46", sgg_code: "130"}
+    순천시: {sido_code: "46", sgg_code: "150"}
+    나주시: {sido_code: "46", sgg_code: "170"}
+    광양시: {sido_code: "46", sgg_code: "230"}
+    담양군: {sido_code: "46", sgg_code: "710"}
+    곡성군: {sido_code: "46", sgg_code: "720"}
+    구례군: {sido_code: "46", sgg_code: "730"}
+    고흥군: {sido_code: "46", sgg_code: "770"}
+    보성군: {sido_code: "46", sgg_code: "780"}
+    화순군: {sido_code: "46", sgg_code: "790"}
+    장흥군: {sido_code: "46", sgg_code: "800"}
+    강진군: {sido_code: "46", sgg_code: "810"}
+    해남군: {sido_code: "46", sgg_code: "820"}
+    영암군: {sido_code: "46", sgg_code: "830"}
+    무안군: {sido_code: "46", sgg_code: "840"}
+    함평군: {sido_code: "46", sgg_code: "860"}
+    영광군: {sido_code: "46", sgg_code: "870"}
+    장성군: {sido_code: "46", sgg_code: "880"}
+    완도군: {sido_code: "46", sgg_code: "890"}
+    진도군: {sido_code: "46", sgg_code: "900"}
+    신안군: {sido_code: "46", sgg_code: "910"}
+
+  경북:
+    포항시 남구: {sido_code: "47", sgg_code: "111"}
+    포항시 북구: {sido_code: "47", sgg_code: "113"}
+    경주시: {sido_code: "47", sgg_code: "130"}
+    김천시: {sido_code: "47", sgg_code: "150"}
+    안동시: {sido_code: "47", sgg_code: "170"}
+    구미시: {sido_code: "47", sgg_code: "190"}
+    영주시: {sido_code: "47", sgg_code: "210"}
+    영천시: {sido_code: "47", sgg_code: "230"}
+    상주시: {sido_code: "47", sgg_code: "250"}
+    문경시: {sido_code: "47", sgg_code: "280"}
+    경산시: {sido_code: "47", sgg_code: "290"}
+    의성군: {sido_code: "47", sgg_code: "730"}
+    청송군: {sido_code: "47", sgg_code: "750"}
+    영양군: {sido_code: "47", sgg_code: "760"}
+    영덕군: {sido_code: "47", sgg_code: "770"}
+    청도군: {sido_code: "47", sgg_code: "820"}
+    고령군: {sido_code: "47", sgg_code: "830"}
+    성주군: {sido_code: "47", sgg_code: "840"}
+    칠곡군: {sido_code: "47", sgg_code: "850"}
+    예천군: {sido_code: "47", sgg_code: "900"}
+    봉화군: {sido_code: "47", sgg_code: "920"}
+    울진군: {sido_code: "47", sgg_code: "930"}
+    울릉군: {sido_code: "47", sgg_code: "940"}
+
+  경남:
+    창원시 의창구: {sido_code: "48", sgg_code: "121"}
+    창원시 성산구: {sido_code: "48", sgg_code: "123"}
+    창원시 마산합포구: {sido_code: "48", sgg_code: "125"}
+    창원시 마산회원구: {sido_code: "48", sgg_code: "127"}
+    창원시 진해구: {sido_code: "48", sgg_code: "129"}
+    진주시: {sido_code: "48", sgg_code: "170"}
+    통영시: {sido_code: "48", sgg_code: "220"}
+    사천시: {sido_code: "48", sgg_code: "240"}
+    김해시: {sido_code: "48", sgg_code: "250"}
+    밀양시: {sido_code: "48", sgg_code: "270"}
+    거제시: {sido_code: "48", sgg_code: "310"}
+    양산시: {sido_code: "48", sgg_code: "330"}
+    의령군: {sido_code: "48", sgg_code: "720"}
+    함안군: {sido_code: "48", sgg_code: "730"}
+    창녕군: {sido_code: "48", sgg_code: "740"}
+    고성군: {sido_code: "48", sgg_code: "820"}
+    남해군: {sido_code: "48", sgg_code: "840"}
+    하동군: {sido_code: "48", sgg_code: "850"}
+    산청군: {sido_code: "48", sgg_code: "860"}
+    함양군: {sido_code: "48", sgg_code: "870"}
+    거창군: {sido_code: "48", sgg_code: "880"}
+    합천군: {sido_code: "48", sgg_code: "890"}
+
+  제주:
+    제주시: {sido_code: "50", sgg_code: "110"}
+    서귀포시: {sido_code: "50", sgg_code: "130"}
+
+  강원:
+    춘천시: {sido_code: "51", sgg_code: "110"}
+    원주시: {sido_code: "51", sgg_code: "130"}
+    강릉시: {sido_code: "51", sgg_code: "150"}
+    동해시: {sido_code: "51", sgg_code: "170"}
+    태백시: {sido_code: "51", sgg_code: "190"}
+    속초시: {sido_code: "51", sgg_code: "210"}
+    삼척시: {sido_code: "51", sgg_code: "230"}
+    홍천군: {sido_code: "51", sgg_code: "720"}
+    횡성군: {sido_code: "51", sgg_code: "730"}
+    영월군: {sido_code: "51", sgg_code: "750"}
+    평창군: {sido_code: "51", sgg_code: "760"}
+    정선군: {sido_code: "51", sgg_code: "770"}
+    철원군: {sido_code: "51", sgg_code: "780"}
+    화천군: {sido_code: "51", sgg_code: "790"}
+    양구군: {sido_code: "51", sgg_code: "800"}
+    인제군: {sido_code: "51", sgg_code: "810"}
+    고성군: {sido_code: "51", sgg_code: "820"}
+    양양군: {sido_code: "51", sgg_code: "830"}
+
+  전북:
+    전주시 완산구: {sido_code: "52", sgg_code: "111"}
+    전주시 덕진구: {sido_code: "52", sgg_code: "113"}
+    군산시: {sido_code: "52", sgg_code: "130"}
+    익산시: {sido_code: "52", sgg_code: "140"}
+    정읍시: {sido_code: "52", sgg_code: "180"}
+    남원시: {sido_code: "52", sgg_code: "190"}
+    김제시: {sido_code: "52", sgg_code: "210"}
+    완주군: {sido_code: "52", sgg_code: "710"}
+    진안군: {sido_code: "52", sgg_code: "720"}
+    무주군: {sido_code: "52", sgg_code: "730"}
+    장수군: {sido_code: "52", sgg_code: "740"}
+    임실군: {sido_code: "52", sgg_code: "750"}
+    순창군: {sido_code: "52", sgg_code: "770"}
+    고창군: {sido_code: "52", sgg_code: "790"}
+    부안군: {sido_code: "52", sgg_code: "800"}

@@ -1,0 +1,13 @@
+.env
+config/config.yaml
+input/cases.xlsx
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+data/
+output/
+logs/
+*.tmp

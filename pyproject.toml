@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auction-tracker"
+version = "0.1.0"
+description = "Search Korean court auction items through courtauction.go.kr JSON APIs, store them in SQLite, export Excel, and send Telegram alerts."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+    "requests>=2.31",
+]
+
+[project.scripts]
+auction = "auction_tracker.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
