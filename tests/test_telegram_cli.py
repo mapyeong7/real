@@ -2,8 +2,11 @@ import os
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
+
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -11,6 +14,7 @@ from auction_tracker.cli import main
 from auction_tracker.models import AuctionItem, DetectedChange, ItemWithNote, UserNote
 from auction_tracker.telegram import (
     TelegramConfig,
+    TelegramError,
     TelegramNotifier,
     format_changes_message,
     format_document_analysis_message,
@@ -23,6 +27,26 @@ class TelegramCliTests(unittest.TestCase):
         changes = [DetectedChange(item=_item(str(i)), kind="new") for i in range(21)]
         message = format_changes_message(changes, 20)
         self.assertIn("\uc678 1\uac74", message)
+
+    def test_telegram_message_prioritizes_attention_rules(self):
+        changes = [
+            DetectedChange(item=_item("normal", sale_date="2026-06-30", failed_bid_count=0), kind="changed"),
+            DetectedChange(item=_item("high-interest", sale_date="2026-06-30", failed_bid_count=0), kind="changed"),
+            DetectedChange(item=_item("important-change", sale_date="2026-06-30", failed_bid_count=0), kind="changed", changed_fields=["minimum_price"]),
+            DetectedChange(item=_item("new", sale_date="2026-06-30", failed_bid_count=0), kind="new"),
+            DetectedChange(item=_item("failed-bid", sale_date="2026-06-30", failed_bid_count=1), kind="changed"),
+            DetectedChange(item=_item("d7", sale_date="2026-05-25", failed_bid_count=0), kind="changed"),
+        ]
+        notes = {"item-high-interest": UserNote(item_id="item-high-interest", interest_level="상")}
+
+        message = format_changes_message(changes, 6, item_notes=notes, today=date(2026, 5, 19))
+        item_lines = [line for line in message.splitlines() if line.startswith(tuple(f"{idx}." for idx in range(1, 7)))]
+
+        self.assertIn("D-7", item_lines[0])
+        self.assertIn("유찰", item_lines[1])
+        self.assertIn("[신규]", item_lines[2])
+        self.assertIn("중요변경", item_lines[3])
+        self.assertIn("관심도 상", item_lines[4])
 
     def test_telegram_messages_include_high_risk_summary(self):
         item = _item("1", document_risk_level="\ub192\uc74c")
@@ -50,6 +74,25 @@ class TelegramCliTests(unittest.TestCase):
         self.assertEqual(len(session.posts), 1)
         self.assertIn("sendMessage", session.posts[0]["url"])
         self.assertIn("json", session.posts[0])
+
+    def test_notifier_redacts_bot_token_from_request_errors(self):
+        notifier = TelegramNotifier(
+            TelegramConfig(
+                enabled=True,
+                bot_token="secret-token",
+                chat_id="chat",
+                max_detail_items=20,
+                attach_excel_on_changes=False,
+            ),
+            session=FailingSession(),
+        )
+
+        with self.assertRaises(TelegramError) as context:
+            notifier._post("sendMessage", {"chat_id": "chat", "text": "hello"})
+
+        message = str(context.exception)
+        self.assertNotIn("secret-token", message)
+        self.assertIn("<redacted>", message)
 
     def test_failure_message_includes_details(self):
         message = format_failure_message("auction run 실패", "network down", ["대구 달서구: timeout"])
@@ -92,6 +135,11 @@ class FakeSession:
         return FakeResponse()
 
 
+class FailingSession:
+    def post(self, url, data=None, json=None, files=None, timeout=None):
+        raise requests.ConnectionError(f"Failed to connect to {url}")
+
+
 class FakeResponse:
     def raise_for_status(self):
         return None
@@ -100,7 +148,13 @@ class FakeResponse:
         return {"ok": True}
 
 
-def _item(number: str, *, document_risk_level: str = "") -> AuctionItem:
+def _item(
+    number: str,
+    *,
+    sale_date: str = "2026-05-20",
+    failed_bid_count: int = 0,
+    document_risk_level: str = "",
+) -> AuctionItem:
     return AuctionItem(
         item_id=f"item-{number}",
         court_name="\ub300\uad6c\uc9c0\ubc29\ubc95\uc6d0",
@@ -112,7 +166,8 @@ def _item(number: str, *, document_risk_level: str = "") -> AuctionItem:
         address="\ub300\uad6c\uad11\uc5ed\uc2dc \uc218\uc131\uad6c",
         use_type="\uc544\ud30c\ud2b8",
         minimum_price=500000000,
-        sale_date="2026-05-20",
+        failed_bid_count=failed_bid_count,
+        sale_date=sale_date,
         document_risk_level=document_risk_level,
     )
 

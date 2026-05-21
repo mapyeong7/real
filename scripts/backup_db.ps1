@@ -1,7 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$env:PYTHONPATH = Join-Path $ProjectRoot "src"
+. (Join-Path $PSScriptRoot "lib\auction_env.ps1")
 
-Set-Location $ProjectRoot
-python -m auction_tracker db backup --config (Join-Path $ProjectRoot "config\config.yaml")
+$AuctionEnv = Initialize-AuctionEnvironment -ScriptDirectory $PSScriptRoot
+Invoke-Auction -Environment $AuctionEnv -Arguments @("db", "backup", "--config", $AuctionEnv.ConfigPath)

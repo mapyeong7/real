@@ -1,8 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$env:PYTHONPATH = Join-Path $ProjectRoot "src"
-$ExcelPath = Join-Path $ProjectRoot "output\latest.xlsx"
+. (Join-Path $PSScriptRoot "lib\auction_env.ps1")
 
-Set-Location $ProjectRoot
-python -m auction_tracker docs analyze-requested --config (Join-Path $ProjectRoot "config\config.yaml") --excel $ExcelPath
+$AuctionEnv = Initialize-AuctionEnvironment -ScriptDirectory $PSScriptRoot
+$ExcelPath = Join-Path $AuctionEnv.ProjectRoot "output\latest.xlsx"
+Invoke-Auction -Environment $AuctionEnv -Arguments @("docs", "analyze-requested", "--config", $AuctionEnv.ConfigPath, "--excel", $ExcelPath)

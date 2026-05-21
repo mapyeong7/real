@@ -1,9 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$env:PYTHONPATH = Join-Path $ProjectRoot "src"
-$CasesPath = Join-Path $ProjectRoot "input\cases.xlsx"
+. (Join-Path $PSScriptRoot "lib\auction_env.ps1")
 
-Set-Location $ProjectRoot
-python -m auction_tracker cases import $CasesPath --config (Join-Path $ProjectRoot "config\config.yaml")
-
+$AuctionEnv = Initialize-AuctionEnvironment -ScriptDirectory $PSScriptRoot
+$CasesPath = Join-Path $AuctionEnv.ProjectRoot "input\cases.xlsx"
+Invoke-Auction -Environment $AuctionEnv -Arguments @("cases", "import", $CasesPath, "--config", $AuctionEnv.ConfigPath)

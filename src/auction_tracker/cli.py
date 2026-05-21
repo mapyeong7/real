@@ -7,6 +7,7 @@ from pathlib import Path
 from .cases import CaseNumberError
 from .config import ConfigError, load_region_areas, load_settings
 from .document_workflow import analyze_requested_documents
+from .email_notifier import EmailNotifier
 from .excel import export_excel, import_cases_from_excel, import_notes_from_excel
 from .link_server import DEFAULT_LINK_HOST, DEFAULT_LINK_PORT, run_link_server
 from .maintenance import build_db_stats, prune_outside_current_filter
@@ -80,6 +81,16 @@ def main(argv: list[str] | None = None) -> int:
     export_sub = export_parser.add_subparsers(dest="export_command", required=True)
     export_excel_parser = export_sub.add_parser("excel", help="Export latest Excel workbook.")
     _add_config_arg(export_excel_parser)
+    export_excel_parser.add_argument(
+        "--include-expired",
+        action="store_true",
+        help="Include items whose sale date is before today. By default, expired items stay in the DB but are excluded from Excel.",
+    )
+    export_excel_parser.add_argument(
+        "--include-outside-areas",
+        action="store_true",
+        help="Include DB items from areas not listed in search.areas. By default, they stay in the DB but are excluded from Excel.",
+    )
 
     notes_parser = subparsers.add_parser("import-notes", help="Import manual note columns from exported Excel.")
     _add_config_arg(notes_parser)
@@ -95,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
     telegram_test_parser = subparsers.add_parser("telegram-test", help="Send a Telegram connectivity test message.")
     _add_config_arg(telegram_test_parser)
 
+    email_test_parser = subparsers.add_parser("email-test", help="Send an email fallback connectivity test message.")
+    _add_config_arg(email_test_parser)
+
     link_server_parser = subparsers.add_parser("link-server", help="Run the local Excel link helper server.")
     _add_config_arg(link_server_parser)
     link_server_parser.add_argument("--host", default=DEFAULT_LINK_HOST, help=f"Host to bind. Default: {DEFAULT_LINK_HOST}")
@@ -109,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
                 "Run complete: "
                 f"{result.total_cases} cases, {result.total_items} items, "
                 f"{result.new_count} new, {result.changed_count} changed, "
-                f"telegram_sent={result.telegram_sent}"
+                f"telegram_sent={result.telegram_sent}, email_sent={result.email_sent}"
             )
             if result.excel_path:
                 print(f"Excel: {result.excel_path}")
@@ -220,7 +234,14 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
         if args.command == "export" and args.export_command == "excel":
             settings = load_settings(args.config, disable_telegram=True)
-            result = export_excel(_store(settings), settings.app.output_dir, item_filter=settings.filters)
+            result = export_excel(
+                _store(settings),
+                settings.app.output_dir,
+                item_filter=settings.filters,
+                search_areas=[area.name for area in settings.search.areas],
+                include_expired=args.include_expired,
+                include_outside_areas=args.include_outside_areas,
+            )
             print(f"Excel exported: {result.latest_path}")
             return 0
         if args.command == "import-notes":
@@ -259,6 +280,16 @@ def main(argv: list[str] | None = None) -> int:
                 },
             )
             print("Telegram test message sent.")
+            return 0
+        if args.command == "email-test":
+            settings = load_settings(args.config, disable_telegram=True)
+            if not settings.email.enabled:
+                raise ConfigError("email.enabled must be true for email-test.")
+            EmailNotifier(settings.email).send_failure(
+                "email-test",
+                "이메일 fallback 연결 확인 메시지입니다.",
+            )
+            print("Email test message sent.")
             return 0
         if args.command == "link-server":
             settings = load_settings(args.config, disable_telegram=True)

@@ -85,12 +85,26 @@ class TelegramConfig:
 
 
 @dataclass(frozen=True)
+class EmailConfig:
+    enabled: bool
+    smtp_host: str
+    smtp_port: int
+    username: str
+    password: str
+    sender: str
+    recipients: list[str]
+    use_starttls: bool
+    attach_excel_on_changes: bool
+
+
+@dataclass(frozen=True)
 class Settings:
     app: AppConfig
     courtauction: CourtAuctionConfig
     search: SearchConfig
     filters: FilterConfig
     telegram: TelegramConfig
+    email: EmailConfig
 
 
 def load_settings(
@@ -110,6 +124,7 @@ def load_settings(
     search_raw = data.get("search", {})
     filters_raw = data.get("filters", {})
     telegram_raw = data.get("telegram", {})
+    email_raw = data.get("email", {})
 
     regions_file = _resolve_path(search_raw.get("regions_file", "config/regions.yaml"), root)
     region_registry = _load_region_registry(regions_file)
@@ -156,6 +171,17 @@ def load_settings(
             max_detail_items=int(telegram_raw.get("max_detail_items", 20)),
             attach_excel_on_changes=bool(telegram_raw.get("attach_excel_on_changes", True)),
         ),
+        email=EmailConfig(
+            enabled=bool(email_raw.get("enabled", False)),
+            smtp_host=os.getenv("EMAIL_SMTP_HOST", ""),
+            smtp_port=int(os.getenv("EMAIL_SMTP_PORT", str(email_raw.get("smtp_port", 587)))),
+            username=os.getenv("EMAIL_USERNAME", ""),
+            password=os.getenv("EMAIL_PASSWORD", ""),
+            sender=os.getenv("EMAIL_FROM", ""),
+            recipients=_parse_email_recipients(os.getenv("EMAIL_TO", "")),
+            use_starttls=bool(email_raw.get("use_starttls", True)),
+            attach_excel_on_changes=bool(email_raw.get("attach_excel_on_changes", True)),
+        ),
     )
     validate_settings(settings)
     return settings
@@ -176,6 +202,17 @@ def validate_settings(settings: Settings) -> None:
             raise ConfigError("TELEGRAM_BOT_TOKEN is required when telegram.enabled is true.")
         if not settings.telegram.chat_id:
             raise ConfigError("TELEGRAM_CHAT_ID is required when telegram.enabled is true.")
+    if settings.email.enabled:
+        if not settings.email.smtp_host:
+            raise ConfigError("EMAIL_SMTP_HOST is required when email.enabled is true.")
+        if settings.email.smtp_port <= 0:
+            raise ConfigError("EMAIL_SMTP_PORT must be greater than 0 when email.enabled is true.")
+        if not settings.email.sender:
+            raise ConfigError("EMAIL_FROM is required when email.enabled is true.")
+        if not settings.email.recipients:
+            raise ConfigError("EMAIL_TO is required when email.enabled is true.")
+        if settings.email.username and not settings.email.password:
+            raise ConfigError("EMAIL_PASSWORD is required when EMAIL_USERNAME is set.")
     if settings.filters.price.min is not None and settings.filters.price.max is not None:
         if settings.filters.price.min > settings.filters.price.max:
             raise ConfigError("filters.price.min cannot be greater than filters.price.max.")
@@ -390,6 +427,10 @@ def _optional_int(value: Any) -> int | None:
     if value in (None, ""):
         return None
     return int(value)
+
+
+def _parse_email_recipients(value: str) -> list[str]:
+    return [part.strip() for part in value.replace(";", ",").split(",") if part.strip()]
 
 
 def _clean_date(value: str) -> str:

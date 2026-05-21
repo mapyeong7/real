@@ -7,6 +7,7 @@ from typing import Any
 from .config import Settings
 from .courtauction_client import CourtAuctionClient
 from .document_analysis import DocumentRisk, analyze_document_risk
+from .email_notifier import EmailNotifier
 from .excel import export_excel, import_notes_from_excel
 from .models import ItemWithNote
 from .state import StateStore
@@ -55,24 +56,39 @@ def analyze_requested_documents(
         except Exception as exc:
             failures.append(f"{row.item.case_number} #{row.item.item_number}: {exc}")
 
-    export = export_excel(store, settings.app.output_dir, item_filter=settings.filters)
+    export = export_excel(
+        store,
+        settings.app.output_dir,
+        item_filter=settings.filters,
+        search_areas=[area.name for area in settings.search.areas],
+    )
 
-    if send_telegram and analyzed_ids and settings.telegram.enabled:
+    if send_telegram and analyzed_ids and (settings.telegram.enabled or settings.email.enabled):
         analyzed_rows = [
             row
             for row in store.list_items_with_notes(include_hidden=True)
             if row.item.item_id in set(analyzed_ids)
         ]
-        TelegramNotifier(settings.telegram).send_document_analysis(analyzed_rows, export.latest_path)
-    if send_telegram and failures and settings.telegram.enabled:
         try:
-            TelegramNotifier(settings.telegram).send_failure(
-                "문서분석 일부 실패",
-                "일부 문서분석 요청을 처리하지 못했습니다.",
-                details=failures,
-            )
+            if settings.telegram.enabled:
+                TelegramNotifier(settings.telegram).send_document_analysis(analyzed_rows, export.latest_path)
+            elif settings.email.enabled:
+                EmailNotifier(settings.email).send_document_analysis(
+                    analyzed_rows,
+                    export.latest_path,
+                    max_detail_items=settings.telegram.max_detail_items,
+                )
         except Exception:
-            pass
+            if settings.email.enabled:
+                EmailNotifier(settings.email).send_document_analysis(
+                    analyzed_rows,
+                    export.latest_path,
+                    max_detail_items=settings.telegram.max_detail_items,
+                )
+            else:
+                raise
+    if send_telegram and failures:
+        _send_failure_alert(settings, failures)
 
     return DocumentAnalysisRunResult(
         requested_count=len(requested),
@@ -89,6 +105,28 @@ def _requested_rows(store: StateStore) -> list[ItemWithNote]:
         for row in store.list_items_with_notes(include_hidden=True)
         if row.note.document_analysis_request.strip().lower() in REQUEST_VALUES
     ]
+
+
+def _send_failure_alert(settings: Settings, failures: list[str]) -> None:
+    try:
+        if settings.telegram.enabled:
+            TelegramNotifier(settings.telegram).send_failure(
+                "문서분석 일부 실패",
+                "일부 문서분석 요청을 처리하지 못했습니다.",
+                details=failures,
+            )
+            return
+    except Exception:
+        pass
+    if settings.email.enabled:
+        try:
+            EmailNotifier(settings.email).send_failure(
+                "문서분석 일부 실패",
+                "일부 문서분석 요청을 처리하지 못했습니다.",
+                details=failures,
+            )
+        except Exception:
+            pass
 
 
 def _risk_from_detail(detail: dict[str, Any]) -> DocumentRisk:

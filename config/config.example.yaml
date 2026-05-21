@@ -35,3 +35,9 @@ telegram:
   enabled: true
   max_detail_items: 20
   attach_excel_on_changes: true
+
+email:
+  enabled: false
+  smtp_port: 587
+  use_starttls: true
+  attach_excel_on_changes: true

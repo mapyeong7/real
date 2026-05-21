@@ -1,7 +1,7 @@
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
@@ -30,7 +30,7 @@ class StateExcelTests(unittest.TestCase):
             self.assertEqual(third[0].kind, "changed")
             self.assertIn("minimum_price", third[0].changed_fields)
 
-            result = export_excel(store, Path(temp_dir) / "output")
+            result = export_excel(store, Path(temp_dir) / "output", today=date(2026, 5, 19))
             workbook = load_workbook(result.latest_path)
             self.assertEqual(workbook.sheetnames, ["\uc694\uc57d", "\uc2e0\uaddc\ubcc0\uacbd", "\uc804\uccb4", "\ucd94\uc801\uc0ac\uac74"])
             sheet = workbook["\uc804\uccb4"]
@@ -63,6 +63,78 @@ class StateExcelTests(unittest.TestCase):
             self.assertEqual(item.note.naver_land_url, "https://new.land.naver.com/complexes/1")
             self.assertEqual(item.note.memo, "\ud655\uc778")
             self.assertEqual(item.note.document_analysis_request, "Y")
+
+    def test_excel_export_excludes_expired_items_without_deleting_db(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = StateStore(Path(temp_dir) / "state.sqlite3")
+            store.initialize()
+            store.upsert_items(
+                [
+                    _item(price=500, item_id="expired", sale_date="2026-05-18"),
+                    _item(price=500, item_id="today", sale_date="2026-05-19 10:00"),
+                    _item(price=500, item_id="future", sale_date="2026-05-20"),
+                    _item(price=500, item_id="unknown", sale_date=""),
+                ],
+                datetime(2026, 5, 17, 9, 0),
+            )
+
+            result = export_excel(store, Path(temp_dir) / "output", today=date(2026, 5, 19))
+            workbook = load_workbook(result.latest_path)
+            item_ids = _sheet_item_ids(workbook["\uc804\uccb4"])
+
+            self.assertNotIn("expired", item_ids)
+            self.assertIn("today", item_ids)
+            self.assertIn("future", item_ids)
+            self.assertIn("unknown", item_ids)
+            self.assertEqual(len(store.list_items_with_notes(include_hidden=True)), 4)
+
+            result = export_excel(
+                store,
+                Path(temp_dir) / "output",
+                include_expired=True,
+                today=date(2026, 5, 19),
+            )
+            workbook = load_workbook(result.latest_path)
+            item_ids = _sheet_item_ids(workbook["\uc804\uccb4"])
+
+            self.assertIn("expired", item_ids)
+
+    def test_excel_export_excludes_items_outside_current_search_areas(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = StateStore(Path(temp_dir) / "state.sqlite3")
+            store.initialize()
+            store.upsert_items(
+                [
+                    _item(price=500, item_id="current", search_area="\ub300\uad6c \uc218\uc131\uad6c"),
+                    _item(price=500, item_id="old", search_area="\uc11c\uc6b8 \uac15\ub0a8\uad6c"),
+                ],
+                datetime(2026, 5, 17, 9, 0),
+            )
+
+            result = export_excel(
+                store,
+                Path(temp_dir) / "output",
+                search_areas=["\ub300\uad6c \uc218\uc131\uad6c"],
+                today=date(2026, 5, 19),
+            )
+            workbook = load_workbook(result.latest_path)
+            item_ids = _sheet_item_ids(workbook["\uc804\uccb4"])
+
+            self.assertIn("current", item_ids)
+            self.assertNotIn("old", item_ids)
+            self.assertEqual(len(store.list_items_with_notes(include_hidden=True)), 2)
+
+            result = export_excel(
+                store,
+                Path(temp_dir) / "output",
+                search_areas=["\ub300\uad6c \uc218\uc131\uad6c"],
+                include_outside_areas=True,
+                today=date(2026, 5, 19),
+            )
+            workbook = load_workbook(result.latest_path)
+            item_ids = _sheet_item_ids(workbook["\uc804\uccb4"])
+
+            self.assertIn("old", item_ids)
 
     def test_summary_uses_or_conditions(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -138,6 +210,7 @@ def _item(
     item_id: str = "courtauction:B000310:20240130003534:1:1",
     use_type: str = "\uc544\ud30c\ud2b8",
     sale_date: str = "2026-05-20",
+    search_area: str = "\ub300\uad6c \uc218\uc131\uad6c",
     document_risk_level: str = "",
 ) -> AuctionItem:
     return AuctionItem(
@@ -145,7 +218,7 @@ def _item(
         court_name="\ub300\uad6c\uc9c0\ubc29\ubc95\uc6d0",
         case_number="2024\ud0c0\uacbd3534",
         item_number="1",
-        search_area="\ub300\uad6c \uc218\uc131\uad6c",
+        search_area=search_area,
         sido_name="\ub300\uad6c",
         sgg_name="\uc218\uc131\uad6c",
         address="\ub300\uad6c\uad11\uc5ed\uc2dc \uc218\uc131\uad6c \ubc94\uc5b4\ub3d9 1",
@@ -159,6 +232,16 @@ def _item(
         document_risk_level=document_risk_level,
         raw={"boCd": "B000310", "srnSaNo": "2024\ud0c0\uacbd3534", "maemulSer": "1"},
     )
+
+
+def _sheet_item_ids(sheet) -> set[str]:
+    headers = [cell.value for cell in sheet[1]]
+    item_id_column = headers.index("item_id") + 1
+    return {
+        str(sheet.cell(row=row_number, column=item_id_column).value)
+        for row_number in range(2, sheet.max_row + 1)
+        if sheet.cell(row=row_number, column=item_id_column).value
+    }
 
 
 if __name__ == "__main__":

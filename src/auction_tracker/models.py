@@ -127,4 +127,5 @@ class RunResult:
     new_count: int
     changed_count: int
     telegram_sent: bool
+    email_sent: bool = False
     excel_path: str = ""

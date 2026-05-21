@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import shutil
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -120,6 +120,10 @@ def export_excel(
     *,
     latest_run_started_at: str | None = None,
     item_filter: FilterConfig | None = None,
+    search_areas: list[str] | None = None,
+    include_expired: bool = False,
+    include_outside_areas: bool = False,
+    today: date | None = None,
 ) -> ExcelExportResult:
     output_dir.mkdir(parents=True, exist_ok=True)
     now = datetime.now()
@@ -131,12 +135,39 @@ def export_excel(
     workbook = Workbook()
     summary_sheet = workbook.active
     summary_sheet.title = SUMMARY_SHEET
-    _write_items(summary_sheet, _filter_rows(store.list_summary_items(), item_filter))
+    _write_items(
+        summary_sheet,
+        _filter_rows(
+            store.list_summary_items(),
+            item_filter,
+            search_areas=search_areas,
+            include_expired=include_expired,
+            include_outside_areas=include_outside_areas,
+            today=today,
+        ),
+    )
     _write_items(
         workbook.create_sheet(CHANGED_SHEET),
-        _filter_rows(store.list_latest_changed_items(latest_run_started_at), item_filter),
+        _filter_rows(
+            store.list_latest_changed_items(latest_run_started_at),
+            item_filter,
+            search_areas=search_areas,
+            include_expired=include_expired,
+            include_outside_areas=include_outside_areas,
+            today=today,
+        ),
     )
-    _write_items(workbook.create_sheet(ALL_SHEET), _filter_rows(store.list_items_with_notes(include_hidden=False), item_filter))
+    _write_items(
+        workbook.create_sheet(ALL_SHEET),
+        _filter_rows(
+            store.list_items_with_notes(include_hidden=False),
+            item_filter,
+            search_areas=search_areas,
+            include_expired=include_expired,
+            include_outside_areas=include_outside_areas,
+            today=today,
+        ),
+    )
     _write_cases(workbook.create_sheet(CASES_SHEET), store.list_tracked_cases(active_only=False))
 
     workbook.save(archive_path)
@@ -144,10 +175,23 @@ def export_excel(
     return ExcelExportResult(latest_path=str(latest_path), archive_path=str(archive_path))
 
 
-def _filter_rows(rows: list[ItemWithNote], item_filter: FilterConfig | None) -> list[ItemWithNote]:
-    if item_filter is None:
-        return rows
-    return [row for row in rows if matches_filters(row.item, item_filter)]
+def _filter_rows(
+    rows: list[ItemWithNote],
+    item_filter: FilterConfig | None,
+    *,
+    search_areas: list[str] | None,
+    include_expired: bool,
+    include_outside_areas: bool,
+    today: date | None,
+) -> list[ItemWithNote]:
+    search_area_names = {area.strip() for area in search_areas or [] if area.strip()}
+    return [
+        row
+        for row in rows
+        if (item_filter is None or matches_filters(row.item, item_filter))
+        and (include_outside_areas or not search_area_names or row.item.search_area in search_area_names)
+        and (include_expired or not _is_expired_sale_date(row.item.sale_date, today=today))
+    ]
 
 
 def import_notes_from_excel(path: Path, store: StateStore) -> int:
@@ -359,6 +403,25 @@ def _column_width(header: str, max_length: int) -> int:
 
 def _is_soon_label(value: str) -> bool:
     return "오늘" in value or "1일 후" in value or "2일 후" in value or "3일 후" in value
+
+
+def _is_expired_sale_date(value: str, *, today: date | None = None) -> bool:
+    sale_date = _parse_sale_date(value)
+    if sale_date is None:
+        return False
+    return sale_date < (today or date.today())
+
+
+def _parse_sale_date(value: str) -> date | None:
+    if not value:
+        return None
+    text = value.strip()
+    for fmt, length in (("%Y-%m-%d", 10), ("%Y%m%d", 8)):
+        try:
+            return datetime.strptime(text[:length], fmt).date()
+        except ValueError:
+            continue
+    return None
 
 
 def _header_map(sheet) -> dict[str, int]:
